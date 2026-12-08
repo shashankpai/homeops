@@ -165,6 +165,50 @@ man's switch, graph holes, source disagreement, the average lie).
 
 Full lineup, durations, payoff map and backlog: [episodes/observability/README.md](episodes/observability/README.md) · `make demo-obs01`
 
+### The Broken Cluster — A Production Postmortem (planned capstone)
+
+A 3-part mini-arc: the ticket says *"checkout is slow and sometimes failing"*
+and the cluster has 10 independent, layered faults. We debug them one by one
+like a senior SRE, then write the blameless postmortem. Includes **challenge
+mode** so viewers can break the cluster themselves and try to fix it first.
+
+| Part | Topic | Status |
+|------|-------|--------|
+| 01 | The App Won't Start — deploy-time failures | Planned |
+| 02 | It's Running, But Wrong — runtime failures | Planned |
+| 03 | The Platform Fights Back — network, storage, access | Planned |
+
+Design, fault catalog and challenge-mode plan: [episodes/the-broken-cluster/README.md](episodes/the-broken-cluster/README.md)
+
+### Security Arc — The Kernel Under Kubernetes (planned)
+
+A container is an ordinary Linux process wearing namespaces, cgroups,
+capabilities, seccomp filters and masked paths, all sharing one kernel. The
+arc looks beneath Kubernetes to show what a container can see, change and
+reach. Shows the attack surface and the defenses, never a working exploit.
+
+| Ep | Topic | Status |
+|----|-------|--------|
+| 01 | Why Security of Kubernetes Comes Down to Linux Security | Planned (design done) |
+
+Arc overview: [episodes/security/README.md](episodes/security/README.md) · Episode design: [episodes/security/01-security-is-linux-security/README.md](episodes/security/01-security-is-linux-security/README.md)
+
+### Networking Arc — From Pod to Packet (planned)
+
+What actually happens before a Pod can send or receive traffic? The arc
+follows real packets and real failures with live captures on the lab, and
+builds from the Pod's own network up to Services, DNS and failure modes.
+
+| Ep | Topic | Status |
+|----|-------|--------|
+| 01 | The Container You Never Created (the pause container) | Built, awaiting lab run · `make demo-net01` |
+| 02 | A Pod Gets Its Network (CRI, CNI by hand, veth, IPAM) | Planned (design done) |
+| 03 | Crossing Nodes: the Overlay and the First Packet | Planned (design done) |
+| 04 | The Pod Networking Failure Clinic | Planned (design done) |
+
+The opener, "From Pod Creation to First Packet", is four standalone parts
+(~14-21 min each). Arc overview and part designs: [episodes/networking/README.md](episodes/networking/README.md)
+
 > Beyond Season 3: candidate future seasons (networking, storage, control
 > plane, failure cascades) are captured in [ROADMAP.md](ROADMAP.md).
 

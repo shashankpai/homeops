@@ -1,0 +1,11 @@
+# Part 01 — the pause-lab namespace.
+#
+# Everything destructive in this episode (killing app containers, stopping
+# sandboxes) happens ONLY here. scripts/demo.sh refuses to stop any sandbox
+# whose namespace is not pause-lab.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: pause-lab
+  labels:
+    app.kubernetes.io/part-of: networking-arc

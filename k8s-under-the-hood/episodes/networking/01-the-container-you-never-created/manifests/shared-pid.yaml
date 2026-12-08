@@ -1,0 +1,30 @@
+# Part 01 — "shared-pid": shareProcessNamespace: true makes the pause
+# container VISIBLE as PID 1 inside the Pod.
+#
+# By default the PID namespace is NOT shared and pause is invisible from
+# inside your container. With shareProcessNamespace, all containers share one
+# PID namespace and /pause becomes PID 1 (it also reaps zombie processes,
+# which is its second job). Compare `kubectl exec hidden -- ps` with
+# `kubectl exec shared-pid -- ps`.
+#
+# __WORKER_NODE__ is substituted by scripts/demo.sh.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: shared-pid
+  namespace: pause-lab
+  labels:
+    app: shared-pid
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: __WORKER_NODE__
+  restartPolicy: Always
+  shareProcessNamespace: true
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "sleep 86400"]
+      resources:
+        requests:
+          cpu: 10m
+          memory: 16Mi

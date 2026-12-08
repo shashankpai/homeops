@@ -20,7 +20,7 @@ between the three nodes).
 | 1 | What IS a ClusterIP? (No process listens on it) — `curl` works, `ss -tlnp` on every node shows nothing | kube-proxy → iptables/IPVS chains → conntrack → kernel NAT |
 | 2 | The 5-second DNS delay every microservice team hits — intermittent, in-cluster only | ndots:5 → search-path expansion → conntrack race → CoreDNS under UDP |
 | 3 | "Connection reset by peer" — but curl works! | keepalive vs conntrack entry expiry → NAT mismatch → kernel RST |
-| 4 | Flannel under the hood — your packets, captured | VXLAN encapsulation, MTU, cross-node hop (tcpdump on the nodes) |
+| 4 | ~~Flannel under the hood — your packets, captured~~ **GRADUATED**: folded into [Networking Arc Ep 01, "From Pod Creation to First Packet"](episodes/networking/README.md), which now opens the networking arc | VXLAN encapsulation, MTU, cross-node hop (tcpdump on the nodes) |
 
 **Why first:** biggest knowledge gap even among senior engineers, highest
 search demand, zero new lab infrastructure needed. The ClusterIP episode
@@ -72,7 +72,9 @@ audience has followed through the fundamentals.
 - **Sidecar containers** — init containers vs native sidecars, the restart-policy trap
 - **Cardinality explosion** — ~~candidate~~ **GRADUATED**: now Observability Arc Ep 04
   ([episodes/observability/README.md](episodes/observability/README.md))
-- **seccomp / RuntimeClass** — what the container can't do (security season seed)
+- **seccomp / RuntimeClass** — ~~security season seed~~ **GRADUATED**: now the Security Arc
+  ([episodes/security/README.md](episodes/security/README.md)); seccomp is covered in Ep 01,
+  RuntimeClass (gVisor/Kata) is a follow-up candidate
 
 ---
 

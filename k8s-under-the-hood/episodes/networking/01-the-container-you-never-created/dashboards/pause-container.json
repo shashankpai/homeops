@@ -1,0 +1,139 @@
+{
+  "__inputs": [],
+  "annotations": { "list": [] },
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "description": "One counts Pods (each has a sandbox with a pause container), the other counts the app containers you wrote. The pause containers are in neither series of containers: that gap is the hidden container. Confirm the metric and label names on this kubelet version.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never", "spanNulls": true },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 0 },
+      "id": 1,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "kubelet_running_pods",
+          "legendFormat": "pods / sandboxes ({{instance}})",
+          "refId": "A"
+        },
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "kubelet_running_containers{container_state=\"running\"}",
+          "legendFormat": "app containers ({{instance}})",
+          "refId": "B"
+        }
+      ],
+      "title": "Sandboxes vs Containers (per node)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "description": "The pause overhead per Pod: the Pod's cgroup memory (includes pause) minus the memory of the containers you wrote. Small, but paid once per Pod. cAdvisor reports the Pod-level series with an empty container label; the older 'POD' label is excluded from the app-container series. Confirm the labels K3s emits.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 15, "lineWidth": 2, "showPoints": "never", "spanNulls": true },
+          "unit": "bytes"
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 0 },
+      "id": 2,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"pause-lab\", container=\"\"}) - sum by (pod) (container_memory_working_set_bytes{namespace=\"pause-lab\", container!=\"\", container!=\"POD\"})",
+          "legendFormat": "shared overhead ({{pod}})",
+          "refId": "A"
+        }
+      ],
+      "title": "Pause Overhead: Pod-level minus App Containers",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "description": "The Pod IP over time. When only the app container restarts (Experiment A) the line continues unchanged. When the sandbox is stopped and rebuilt (Experiment B) the pod_ip label changes and a NEW series appears: same Pod, new address. The Pod IP belongs to the sandbox, not to your app.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 30, "lineWidth": 2, "showPoints": "always", "spanNulls": false },
+          "decimals": 0,
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
+      "id": 3,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "kube_pod_info{namespace=\"pause-lab\"}",
+          "legendFormat": "{{pod}} ip={{pod_ip}}",
+          "refId": "A"
+        }
+      ],
+      "title": "Pod IP over Time (changes only when the sandbox is rebuilt)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "description": "App container restarts. Experiment A (kill the app container) steps this up by one while the Pod IP stays the same. What it shows for the recreated containers after Experiment B (sandbox stopped) depends on the kubelet version: confirm on the lab.",
+      "fieldConfig": {
+        "defaults": {
+          "custom": { "drawStyle": "line", "fillOpacity": 10, "lineWidth": 2, "showPoints": "never", "stepAfter": true },
+          "decimals": 0,
+          "min": 0
+        },
+        "overrides": []
+      },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
+      "id": 4,
+      "options": { "legend": { "displayMode": "list", "placement": "bottom", "showLegend": true }, "tooltip": { "mode": "multi" } },
+      "targets": [
+        {
+          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "expr": "kube_pod_container_status_restarts_total{namespace=\"pause-lab\"}",
+          "legendFormat": "restarts ({{pod}}/{{container}})",
+          "refId": "A"
+        }
+      ],
+      "title": "App Container Restarts (Experiment A's evidence)",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "tags": ["k8s-under-the-hood", "networking", "part-01", "pause-container"],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "hide": 0,
+        "label": "Prometheus",
+        "name": "DS_PROMETHEUS",
+        "options": [],
+        "query": "prometheus",
+        "refresh": 1,
+        "regex": "",
+        "type": "datasource"
+      }
+    ]
+  },
+  "time": { "from": "now-30m", "to": "now" },
+  "timezone": "browser",
+  "title": "Networking Part 01: The Container You Never Created",
+  "uid": "net01-pause",
+  "version": 1
+}

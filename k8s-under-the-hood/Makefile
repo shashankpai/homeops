@@ -1,7 +1,8 @@
 .PHONY: setup teardown verify \
          demo-ep01 cleanup-ep01 demo-ep02 cleanup-ep02 \
          demo-ep03 cleanup-ep03 demo-ep04 cleanup-ep04 \
-         demo-obs01 cleanup-obs01 help \
+         demo-obs01 cleanup-obs01 \
+         demo-net01 cleanup-net01 help \
          tf-init tf-apply tf-destroy \
          templates \
          k3s-install observability-deploy \
@@ -50,6 +51,10 @@ help:
 	@echo "$(YELLOW)Observability Arc - Episode 01 (Foundations):$(NC)"
 	@echo "  make demo-obs01     - Trace one metric: pixel -> kernel (read-only descent)"
 	@echo "  make cleanup-obs01  - No-op (this episode deploys nothing)"
+	@echo ""
+	@echo "$(YELLOW)Networking Arc - Part 01 (the pause container):$(NC)"
+	@echo "  make demo-net01     - Find, catch and break the hidden pause container (pause-lab namespace)"
+	@echo "  make cleanup-net01  - Delete the pause-lab namespace"
 	@echo ""
 	@echo "$(YELLOW)Utilities:$(NC)"
 	@echo "  make help           - Show this help message"
@@ -285,3 +290,16 @@ demo-obs01:
 cleanup-obs01:
 	@echo "$(GREEN)Cleaning up Observability Ep 01...$(NC)"
 	bash episodes/observability/01-the-life-of-a-metric/scripts/cleanup.sh
+
+# ============================================================================
+# Networking Arc (episodes/networking/)
+# ============================================================================
+
+demo-net01:
+	@echo "$(GREEN)Running Networking Part 01 - The Container You Never Created...$(NC)"
+	@echo "$(YELLOW)Kill experiments run ONLY in the pause-lab namespace (guarded)$(NC)"
+	bash episodes/networking/01-the-container-you-never-created/scripts/demo.sh
+
+cleanup-net01:
+	@echo "$(GREEN)Cleaning up Networking Part 01...$(NC)"
+	bash episodes/networking/01-the-container-you-never-created/scripts/cleanup.sh
