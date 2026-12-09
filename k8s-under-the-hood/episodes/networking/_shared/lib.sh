@@ -39,7 +39,8 @@ pick_worker() {
 }
 
 node_ip() {
-    kubectl get node "$1" -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}'
+    kubectl get node "$1" -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}' \
+        | tr ' ' '\n' | grep -m1 -E '^[0-9]+(\.[0-9]+){3}$'
 }
 
 # node_bash NODE_IP 'script using $1 $2 ...' arg1 arg2 ...

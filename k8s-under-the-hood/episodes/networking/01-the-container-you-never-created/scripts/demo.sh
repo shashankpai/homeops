@@ -196,7 +196,7 @@ for _ in $(seq 1 45); do
 done
 kubectl wait --for=condition=Ready pod/hidden -n "$NS" --timeout=60s >/dev/null || true
 snapshot AFTER-B
-echo -e "${GREEN}-> new sandbox, new namespace, usually a new IP, attempt +1: SAME Pod name, different IP.${NC}"
+echo -e "${GREEN}-> new sandbox id, usually a new IP, attempt +1: SAME Pod name, different IP.${NC}"
 echo -e "${GREEN}   The Pod IP belongs to the sandbox, not to your app.${NC}"
 
 wait_enter "P6 done"

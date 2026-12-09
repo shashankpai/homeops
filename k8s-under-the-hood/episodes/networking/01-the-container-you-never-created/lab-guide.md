@@ -18,9 +18,8 @@
   exercise can be re-taken alone. Every command the script runs is in this
   guide. `scripts/catch-pause.sh` re-runs just P3.
 
-> **Command output below is illustrative** until captured on the lab: field
-> layouts for `crictl` and `k3s ctr` vary by version. Items marked
-> *(confirm)* are on the verify-on-lab list at the end.
+> **Command output below was captured on the lab** (2026-12-08, K3s, worker
+> `192.168.1.82`). Items still marked *(confirm)* are on the verify-on-lab list at the end.
 
 ---
 
@@ -132,7 +131,7 @@ export KUBECONFIG=~/.kube/config-k8suth
 
 # pick a worker; node names are IPs in this lab
 NODE=$(kubectl get nodes -l '!node-role.kubernetes.io/control-plane' -o jsonpath='{.items[0].metadata.name}')
-NODE_IP=$(kubectl get node $NODE -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}')
+NODE_IP=$(kubectl get node $NODE -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}' | tr ' ' '\n' | grep -m1 -E '^[0-9]+(\.[0-9]+){3}$')
 
 kubectl apply -f episodes/networking/01-the-container-you-never-created/manifests/namespace.yaml
 
@@ -159,6 +158,8 @@ Every Pod has a sandbox, including kube-system Pods and host-network Pods.
 The counts differ slightly if terminated Pods or not-yet-collected sandboxes
 exist; that's the point to point at, not an error.
 
+Observed on the lab: `14` Pods per kubectl, `16` sandboxes per crictl.
+
 ## 6. P2: Locate
 
 ```bash
@@ -182,6 +183,15 @@ sudo k3s ctr -n k8s.io containers ls | grep -E "^CONTAINER|${SB:0:12}"
 
 `crictl pods` lists sandboxes; `crictl ps` lists app containers. The pause
 container exists only in containerd's own listing, with the pause image.
+
+Observed on the lab:
+
+```text
+POD ID              CREATED             STATE               NAME                NAMESPACE           ATTEMPT
+f91249a071353       6 seconds ago       Ready               hidden              pause-lab           0
+```
+
+`k3s ctr -n k8s.io containers ls` lists the same sandbox id with image `docker.io/rancher/mirrored-pause:3.10.2`.
 
 ## 7. P3: Catch It Being Born
 
@@ -208,8 +218,9 @@ prints the create events in order). It is what the guided demo calls:
 bash episodes/networking/01-the-container-you-never-created/scripts/catch-pause.sh
 ```
 
-Expected (illustrative): three create events in order. **The first has the
-pause image**; the next two have `busybox`. `kubectl`'s view of the same Pod
+Observed: three create events in order. **The first has the pause image**
+(`docker.io/rancher/mirrored-pause:3.10.2`); the next two have `busybox:1.36`.
+`kubectl`'s view of the same Pod
 lists only the two busybox containers, and no Kubernetes event mentions the
 sandbox on success. (On failure, `FailedCreatePodSandBox` names it.)
 
@@ -264,6 +275,10 @@ done
 
 **net, ipc, uts: same inode** (shared through pause). **pid, mnt: different.**
 
+Observed on the lab (sidecar vs pause): net `4026532803`, ipc `4026532864`,
+uts `4026532863` identical; pid `4026532865` vs `4026532870`, mnt `4026532862`
+vs `4026532869` different.
+
 Shared `localhost`, proven by the sidecar reaching the server's loopback:
 
 ```bash
@@ -278,7 +293,7 @@ kubectl exec hidden -n pause-lab -- ps          # pause invisible: PID 1 is your
 
 apply_pod shared-pid.yaml
 kubectl wait --for=condition=Ready pod/shared-pid -n pause-lab --timeout=120s
-kubectl exec shared-pid -n pause-lab -- ps      # /pause is PID 1 (confirm)
+kubectl exec shared-pid -n pause-lab -- ps      # /pause is PID 1
 ```
 
 ## 10. P6: Break It
@@ -305,6 +320,22 @@ bash episodes/networking/01-the-container-you-never-created/scripts/snapshot.sh 
 bash episodes/networking/01-the-container-you-never-created/scripts/snapshot.sh AFTER-B
 ```
 
+Observed on the lab:
+
+```text
+BEFORE    sandbox=f91249a07135  ip=10.42.2.90      restarts=0  netns=net:[4026532737] attempt=0
+AFTER-A   sandbox=f91249a07135  ip=10.42.2.90      restarts=1  netns=net:[4026532737] attempt=0
+AFTER-B   sandbox=7ba79219b531  ip=10.42.2.93      restarts=2  netns=net:[4026532737] attempt=1
+```
+
+Manual run (exercise by exercise, same day):
+
+```text
+BEFORE    sandbox=1280ab01541b ip=10.42.2.94    restarts=0  netns=net:[4026532737] attempt=0
+AFTER-A   sandbox=1280ab01541b ip=10.42.2.94    restarts=1  netns=net:[4026532737] attempt=0
+AFTER-B   sandbox=954a5aebcff1 ip=10.42.2.98    restarts=2  netns=net:[4026532737] attempt=1
+```
+
 (What it gathers, if you want to run the pieces by hand: `readlink
 /proc/<pause pid>/ns/net` for the netns inode, `crictl inspectp $SB | jq -r
 .status.metadata.attempt` for the attempt, and `kubectl get pod hidden -n
@@ -328,9 +359,11 @@ namespace alive.
 sudo crictl stopp $SB
 ```
 
-The kubelet builds a **new sandbox**: a new pause container, a new network
-namespace, and (usually) a **new IP**. The sandbox `attempt` goes up. Same Pod
-name, same app image, different IP. What `restarts` shows for the app
+The kubelet builds a **new sandbox**: a new pause container, a new sandbox id,
+and (usually) a **new IP**. The sandbox `attempt` goes up. Same Pod name, same
+app image, different IP. On the lab the netns inode was unchanged across the
+rebuild (`net:[4026532737]`), so compare the sandbox id and `attempt`, not the
+inode, to see the rebuild. What `restarts` shows for the app
 containers after a sandbox change should be confirmed on this version *(confirm)*.
 
 > **The lesson:** the Pod IP belongs to the sandbox, not to your app.
@@ -352,6 +385,9 @@ CG=/sys/fs/cgroup/kubepods.slice/kubepods-burstable.slice/kubepods-burstable-pod
 sudo ls -d $CG/cri-containerd-*.scope      # one scope is pause, one is your app
 sudo cat $CG/memory.current                # pod-level memory, includes pause
 ```
+
+Observed on the lab: two `cri-containerd-*.scope` entries (pause and app) and
+`memory.current` = `684032` bytes (guided run) and `618496` bytes (manual run).
 
 Pause's footprint is small, but it is paid once per Pod. Across a node with
 100 Pods that's 100 extra processes and a measurable slice of memory, and it
@@ -420,8 +456,9 @@ the busybox `ps` (it prints the process table of the shared PID namespace).
 
 **After stopping the sandbox the IP did NOT change** — host-local IPAM hands
 out the next free address, so the same IP is possible if nothing else was
-allocated in between. Compare the **netns inode** and the sandbox `attempt`
-instead: those always change.
+allocated in between. Compare the sandbox id and the sandbox `attempt`
+instead: those change on a rebuild. On the lab the netns inode was also unchanged
+after the rebuild, so it is not a reliable signal here.
 
 **The new sandbox never appears** — wait up to ~60 s; the kubelet reacts on its
 next sync. If it never does, `kubectl describe pod hidden -n pause-lab` shows
@@ -441,6 +478,8 @@ Assumptions not yet confirmed on your nodes:
 3. The process-tree shape (one shim per Pod; pause and app as children).
 4. Whether `crictl` has an events stream here (this guide uses containerd's).
 5. What `RESTARTS` and container status show after the **sandbox** is stopped.
+   Lab result: restarts went to 2 and the sandbox `attempt` to 1. The netns inode
+   did not change. Confirm on other nodes before relying on that.
 6. The cAdvisor label for sandbox series (`container=""` vs `container="POD"`)
    and the exact `kubelet_running_*` metric names.
 7. That `ps` in `shared-pid` shows `/pause` as PID 1.

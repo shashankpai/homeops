@@ -383,10 +383,10 @@ Now the experiment that makes it click: let's kill things, and watch what happen
 >   2. 12:00 "kill my application container" → the blue `app` box flashes, vanishes, and a new blue box fades in; `restarts` ticks +1. The sandbox, the namespace chip and the IP label stay put, each stamped `unchanged`. `AFTER-A` row fills, unchanged cells shaded green
 >   3. 12:35 "the network never noticed" → a caption under the Pod: `the sandbox was still there`
 >   4. 12:55 "stop the sandbox" → the whole orange sandbox outline dissolves; the IP label fades with it
->   5. 13:20 "it builds a new one" → a new sandbox outline builds with a new namespace chip and a new IP label (placeholder `10.42.1.16`); `attempt` ticks +1. `AFTER-B` row fills, changed cells highlighted
+>   5. 13:20 "it builds a new one" → a new sandbox outline builds with a new IP label (placeholder `10.42.1.16`); `attempt` ticks +1. `AFTER-B` row fills, changed cells highlighted
 >   6. 13:50 → full-frame text, hold 3 s: `THE POD IP BELONGS TO THE SANDBOX`
-> - **Note:** the IP may not change if nothing else was allocated in between (host-local reuses the next free address). If so, highlight the changed **netns** and **attempt** cells, drop the IP highlight, and keep the caption but say "usually a new IP" in the voice-over.
-> - **Generation prompt:** "Dark 1920x1080 before/after diagram. A Pod outline containing an orange (#ff8c1a) outlined 'sandbox' box. Inside it: a green (#3fb950) chip 'network namespace' carrying an IP label '10.42.1.15', an orange 'pause' box and a blue (#4da3ff) 'app' box. Below, a table with columns sandbox, IP, netns, attempt, restarts and rows BEFORE, AFTER-A, AFTER-B. Animation sequence: (A) the blue app box flashes, disappears and is replaced by a new blue box while the sandbox, namespace chip and IP stay and are stamped 'unchanged'; (B) the whole orange sandbox outline dissolves including its IP label, then a new orange sandbox builds with a new namespace chip and IP '10.42.1.16'. Final frame: large text 'THE POD IP BELONGS TO THE SANDBOX'. Monospace labels, minimal."
+> - **Note:** the IP may not change if nothing else was allocated in between (host-local reuses the next free address). If so, highlight the changed **sandbox id** and **attempt** cells, drop the IP and netns highlights (the netns inode was unchanged on the lab), and keep the caption but say "usually a new IP" in the voice-over.
+> - **Generation prompt:** "Dark 1920x1080 before/after diagram. A Pod outline containing an orange (#ff8c1a) outlined 'sandbox' box. Inside it: a green (#3fb950) chip 'network namespace' carrying an IP label '10.42.1.15', an orange 'pause' box and a blue (#4da3ff) 'app' box. Below, a table with columns sandbox, IP, netns, attempt, restarts and rows BEFORE, AFTER-A, AFTER-B. Animation sequence: (A) the blue app box flashes, disappears and is replaced by a new blue box while the sandbox, namespace chip and IP stay and are stamped 'unchanged'; (B) the whole orange sandbox outline dissolves including its IP label, then a new orange sandbox builds with IP '10.42.1.16'. Final frame: large text 'THE POD IP BELONGS TO THE SANDBOX'. Monospace labels, minimal."
 
 [11:40 — show terminal]
 
@@ -446,7 +446,7 @@ sudo crictl stopp $SB
 
 [13:20]
 
-Watch the kubelet: it notices the sandbox is gone, and it builds a new one. New pause container. New network namespace. And:
+Watch the kubelet: it notices the sandbox is gone, and it builds a new one. New pause container. A new sandbox id. And:
 
 ```bash
 # A  (give it ~30-60 s for the new sandbox to become ready)
@@ -454,12 +454,12 @@ bash episodes/networking/01-the-container-you-never-created/scripts/snapshot.sh 
 ```
 
 ```
-AFTER-B    sandbox=f6e5d4c3b2a1  ip=10.42.1.16  restarts=...  netns=net:[4026533yyy] attempt=1
+AFTER-B    sandbox=f6e5d4c3b2a1  ip=10.42.1.16  restarts=...  netns=net:[4026532xxx] attempt=1
 ```
 
 [13:40]
 
-New sandbox. New namespace. A new IP. Same Pod name. Same image. Different address.
+New sandbox. A new IP. Same Pod name. Same image. Different address.
 
 [13:50]
 

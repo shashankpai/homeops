@@ -34,7 +34,7 @@ pause container start).
 | 3 | **Catch it being born** | 3:30-6:30 | Stream containerd events while applying a Pod: the first container created is the **pause image**, before the app container. `kubectl` events never mention it; containerd's logs do. |
 | 4 | **Anatomy** | 6:30-9:00 | Process tree on the node: one shim per Pod, with pause and the app as children. A tiny image, a sleeping process, near-zero CPU, no shell to exec into. What it actually does. |
 | 5 | **Shared namespaces** | 9:00-11:30 | net/ipc/uts inode numbers match between pause and the app; pid differs. A two-container Pod proves shared `localhost`. `shareProcessNamespace: true` makes `/pause` visible as PID 1. |
-| 6 | **Break it** | 11:30-14:00 | Kill the app container: it restarts, **IP and netns unchanged** (pause kept them alive). Stop the sandbox: the kubelet builds a new one, **new IP, new netns**. The Pod IP belongs to the sandbox, not your app. |
+| 6 | **Break it** | 11:30-14:00 | Kill the app container: it restarts, **IP and netns unchanged** (pause kept them alive). Stop the sandbox: the kubelet builds a new one, **new sandbox and usually a new IP** (the netns inode was unchanged on the lab). The Pod IP belongs to the sandbox, not your app. |
 | 7 | **Hidden cost and failure mode** | 14:00-15:30 | The pause scope inside the Pod's cgroup (Season 1 callback). Sandboxes vs containers in metrics. `FailedCreatePodSandBox` when the sandbox image can't be pulled (classic in air-gapped clusters). |
 | 8 | **Outro** | 15:30-16:00 | Bridge: "that namespace is empty except `lo`. Who gives it an IP? The CNI: Part 02." |
 
