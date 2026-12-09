@@ -18,7 +18,7 @@ node_memory_MemAvailable_bytes{instance=~"<worker>.*"}
 
 This is `memory.available` — the eviction signal. Watch it fall as the hogs
 ramp. The kubelet compares THIS number against its eviction threshold
-(`memory.available<1Gi` on the configured target worker — lab-guide §5).
+(`memory.available<1Gi` on the configured target worker — lab-guide Section 5).
 Note: stock K3s has NO memory threshold at all (only disk signals) — without
 Section 5 the kubelet would never evict on memory pressure. When the number
 crosses the threshold, eviction fires. This is the mirror image of Episode
@@ -157,12 +157,12 @@ kube_node_status_condition{condition="MemoryPressure"}
 
 ## Panel-to-story mapping
 
-Dashboard panels (lab-guide §12 has the full panel-by-panel reference):
+Dashboard panels (lab-guide Section 12 has the full panel-by-panel reference):
 
 | Dashboard panel | Queries | Demo step (lab-guide) | Narration phase | Story beat |
 |---|---|---|---|---|
-| 1 — Mem Available vs Threshold | 1, 2 | §7 baseline, §8 trigger, §9 crossing | 4, 5, 6 | The drain toward the red line — the cliff moment |
-| 2 — MemoryPressure condition | 6 | §9, §10, §14 cleanup | 6, 7 | Flips to 1 at crossing; ~5m window; clears at cleanup |
-| 3 — Pod Status: Evicted/Failed | 4, 5 | §9, §10 | 6, 7 | The ranking kill + the admission-rejection pile |
-| 4 — QoS Lens | 3, 8 | §8, §10 | 5, 7, 8 | Hogs climb with no ceiling; payment-service rides through |
-| 5 — Split View | 9, 10 | §13 money shot | 7 setup, 10 payoff | Ep1 sawtooth vs Ep2 no-limit — two killers, one screen |
+| 1 — Mem Available vs Threshold | 1, 2 | Section 7 baseline, Section 8 trigger, Section 9 crossing | 4, 5, 6 | The drain toward the red line — the cliff moment |
+| 2 — MemoryPressure condition | 6 | Section 9, Section 10, Section 14 cleanup | 6, 7 | Flips to 1 at crossing; ~5m window; clears at cleanup |
+| 3 — Pod Status: Evicted/Failed | 4, 5 | Section 9, Section 10 | 6, 7 | The ranking kill + the admission-rejection pile |
+| 4 — QoS Lens | 3, 8 | Section 8, Section 10 | 5, 7, 8 | Hogs climb with no ceiling; payment-service rides through |
+| 5 — Split View | 9, 10 | Section 13 money shot | 7 setup, 10 payoff | Ep1 sawtooth vs Ep2 no-limit — two killers, one screen |

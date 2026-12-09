@@ -95,7 +95,7 @@ echo "Attack 3 — delete the MANAGED RESOURCE (the Crossplane object):"
 kubectl delete object demo-team-a-welcome
 kubectl -n demo-team-a get configmap welcome 2>&1 || true
 echo -e "${GREEN}Cascade: removing the MR removed the real object (default deletionPolicy: Delete).${NC}"
-pause "For attack 3 in reverse (deletionPolicy: Orphan) see lab-guide §13 — manual only."
+pause "For attack 3 in reverse (deletionPolicy: Orphan) see lab-guide Section 13 — manual only."
 
 # Recreate the ConfigMap MR so later steps stay consistent
 kubectl apply -f "$EP_DIR/manifests/01-managed-resources.yaml"

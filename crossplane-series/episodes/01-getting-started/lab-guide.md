@@ -487,7 +487,7 @@ spec:
 ```
 
 `InjectedIdentity` = **the provider uses its own pod's service account** —
-the one we named (§9a) and RBAC-bound (§9b) *before* it existed. For
+the one we named (Section 9a) and RBAC-bound (Section 9b) *before* it existed. For
 managing things in your own cluster, the identity already exists; making a
 Secret to hold it would just be one more thing to leak.
 
@@ -721,7 +721,7 @@ deleted:
 
 ```yaml
 spec:
-  deletionPolicy: Delete   # default — delete the real object (what you saw in §12)
+  deletionPolicy: Delete   # default — delete the real object (what you saw in Section 12)
   # deletionPolicy: Orphan — delete the MR, keep the real object
 ```
 
@@ -830,9 +830,9 @@ front, swappable implementation behind — is the core platform pattern.
 
 | File | What it is | Its job |
 |---|---|---|
-| `manifests/02-xrd.yaml` | the XRD | *publishes* the API — `kind: WebApp` + schema (§14) |
+| `manifests/02-xrd.yaml` | the XRD | *publishes* the API — `kind: WebApp` + schema (Section 14) |
 | `manifests/03-composition.yaml` | the Composition | *defines the meaning* — the recipe (this section) |
-| `manifests/04-webapp.yaml` | a WebApp | what a *consumer* writes — 9 lines (§16) |
+| `manifests/04-webapp.yaml` | a WebApp | what a *consumer* writes — 9 lines (Section 16) |
 
 Everything in this section lives in `03-composition.yaml`.
 
@@ -943,7 +943,7 @@ Default, select, or specify — the Kubernetes pattern.
 ### Install + apply, then the killer feature
 
 ```bash
-# functions are packages — same install story as the provider (§9):
+# functions are packages — same install story as the provider (Section 9):
 kubectl apply -f lab/providers/40-functions.yaml
 kubectl get functions -w        # INSTALLED/HEALTHY, same conditions
 

@@ -62,13 +62,13 @@ deploys it on camera.
 
 | Narration phase | Run this section | Terminal | Notes |
 |---|---|---|---|
-| 1 Hook | §6 P2, **first block** (`apply_pod hidden-pod.yaml`, `kubectl get pod`), then the first `crictl pods` line | A, then B | the deploy happens on camera |
-| 2 Where is it? | §5 P1 (counts), then the rest of §6 P2 (`SB`, `crictl ps`, `ctr`) | A, then B | P1 comes after the hook's deploy, so `hidden` already exists |
-| 3 Catch it being born | §7 P3, **two panes** | B (pane 1) + A (pane 2) | to re-take, `catch-pause.sh` re-runs it |
-| 4 Anatomy | §8 P4 | B | defines `SB2` for `two-containers` |
-| 5 Shared namespaces | §9 P5 | B, then A | reuses `SB2`; `apply_pod shared-pid.yaml` |
-| 6 Break it | §10 P6 | B for `crictl`, A for `snapshot.sh` | define `SB` for `hidden` first |
-| 7 Hidden cost | §11 P7 | A, then B | |
+| 1 Hook | Section 6 P2, **first block** (`apply_pod hidden-pod.yaml`, `kubectl get pod`), then the first `crictl pods` line | A, then B | the deploy happens on camera |
+| 2 Where is it? | Section 5 P1 (counts), then the rest of Section 6 P2 (`SB`, `crictl ps`, `ctr`) | A, then B | P1 comes after the hook's deploy, so `hidden` already exists |
+| 3 Catch it being born | Section 7 P3, **two panes** | B (pane 1) + A (pane 2) | to re-take, `catch-pause.sh` re-runs it |
+| 4 Anatomy | Section 8 P4 | B | defines `SB2` for `two-containers` |
+| 5 Shared namespaces | Section 9 P5 | B, then A | reuses `SB2`; `apply_pod shared-pid.yaml` |
+| 6 Break it | Section 10 P6 | B for `crictl`, A for `snapshot.sh` | define `SB` for `hidden` first |
+| 7 Hidden cost | Section 11 P7 | A, then B | |
 | 8 Outro | nothing to run | | |
 
 **Variable names are fixed across the guide and the narration:** `SB` is the

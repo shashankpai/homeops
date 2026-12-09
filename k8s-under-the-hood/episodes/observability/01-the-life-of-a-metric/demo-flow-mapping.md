@@ -3,14 +3,14 @@
 
 | Narration Phase | Time | Lab-Guide Section | Demo Script Step | Key Artifacts |
 |---|---|---|---|---|
-| 1 — Hook: the line that settled an argument | 0:00–1:00 | §1 Episode Overview | — (framing) | Season 1 Ep 2 dashboard (the drain line) |
-| 2 — Link 6: The Pixel | 1:00–3:00 | §Link 6 (Grafana) | STEP 2 | `life-of-a-metric.json` Panel 1, zoom-in on the 15s dots |
-| 3 — Link 5: The Query | 3:00–5:00 | §Link 5 (PromQL) | STEP 3 | Table view, `count(...)` — the series definition |
-| 4 — Link 4: The Vault | 5:00–7:00 | §Link 4 (TSDB) | STEP 4 | `prometheus_tsdb_head_series`, ingestion rate |
-| 5 — Link 3: The Scrape | 7:00–9:30 | §Link 3 (scrape) | STEP 5 | Targets page, `up`, `scrape_duration_seconds`, discovery config |
-| 6 — Link 2: The Exposition | 9:30–11:45 | §Link 2 (exposition) | STEP 6 | `curl :9100/metrics`, the MemAvailable grep |
-| 7 — Link 1: The Kernel | 11:45–13:30 | §Link 1 (kernel) | STEP 7 | ssh + `grep MemAvailable /proc/meminfo`, the kB→bytes math |
-| 8 — The Full Chain + failure map | 13:30–16:00 | §11 Full Chain, §12 Dashboard | STEP 8 | The arc trailer table (matches arc README) |
+| 1 — Hook: the line that settled an argument | 0:00–1:00 | Section 1 Episode Overview | — (framing) | Season 1 Ep 2 dashboard (the drain line) |
+| 2 — Link 6: The Pixel | 1:00–3:00 | Section Link 6 (Grafana) | STEP 2 | `life-of-a-metric.json` Panel 1, zoom-in on the 15s dots |
+| 3 — Link 5: The Query | 3:00–5:00 | Section Link 5 (PromQL) | STEP 3 | Table view, `count(...)` — the series definition |
+| 4 — Link 4: The Vault | 5:00–7:00 | Section Link 4 (TSDB) | STEP 4 | `prometheus_tsdb_head_series`, ingestion rate |
+| 5 — Link 3: The Scrape | 7:00–9:30 | Section Link 3 (scrape) | STEP 5 | Targets page, `up`, `scrape_duration_seconds`, discovery config |
+| 6 — Link 2: The Exposition | 9:30–11:45 | Section Link 2 (exposition) | STEP 6 | `curl :9100/metrics`, the MemAvailable grep |
+| 7 — Link 1: The Kernel | 11:45–13:30 | Section Link 1 (kernel) | STEP 7 | ssh + `grep MemAvailable /proc/meminfo`, the kB→bytes math |
+| 8 — The Full Chain + failure map | 13:30–16:00 | Section 11 Full Chain, Section 12 Dashboard | STEP 8 | The arc trailer table (matches arc README) |
 
 ## Key Demo Sections
 

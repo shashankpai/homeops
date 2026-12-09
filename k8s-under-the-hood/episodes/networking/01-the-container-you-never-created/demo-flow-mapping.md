@@ -3,14 +3,14 @@
 
 | Narration Phase | Time | Lab-Guide Section | Script step | Key artifacts |
 |---|---|---|---|---|
-| 1 Hook: one container, two processes | 0:00-1:00 | §1 Overview, §6 P2 (start) | demo.sh P2 (first half) | `hidden-pod.yaml`, `kubectl get pod` |
-| 2 Where is it? | 1:00-3:30 | §5 P1, §6 P2 | demo.sh P1, P2 | `crictl pods` vs `crictl ps`, `k3s ctr containers ls` |
-| 3 Catch it being born | 3:30-6:30 | §7 P3 | demo.sh P3 -> `catch-pause.sh` | `two-containers.yaml`, event stream |
-| 4 Anatomy | 6:30-9:00 | §8 P4 | demo.sh P4 | process tree, `/proc/<pid>/root`, `crictl images` |
-| 5 Shared namespaces | 9:00-11:30 | §9 P5 | demo.sh P5 | inode comparison, sidecar logs, `shared-pid.yaml` |
-| 6 Break it | 11:30-14:00 | §10 P6 | demo.sh P6 | before/after snapshots; guard_namespace |
-| 7 Hidden cost + failure | 14:00-15:30 | §11 P7, §12 Metrics | demo.sh P7 | cgroup scopes, dashboard `net01-pause` |
-| 8 Outro | 15:30-16:00 | §13 Cleanup | `make cleanup-net01` | bridge to Part 02 |
+| 1 Hook: one container, two processes | 0:00-1:00 | Section 1 Overview, Section 6 P2 (start) | demo.sh P2 (first half) | `hidden-pod.yaml`, `kubectl get pod` |
+| 2 Where is it? | 1:00-3:30 | Section 5 P1, Section 6 P2 | demo.sh P1, P2 | `crictl pods` vs `crictl ps`, `k3s ctr containers ls` |
+| 3 Catch it being born | 3:30-6:30 | Section 7 P3 | demo.sh P3 -> `catch-pause.sh` | `two-containers.yaml`, event stream |
+| 4 Anatomy | 6:30-9:00 | Section 8 P4 | demo.sh P4 | process tree, `/proc/<pid>/root`, `crictl images` |
+| 5 Shared namespaces | 9:00-11:30 | Section 9 P5 | demo.sh P5 | inode comparison, sidecar logs, `shared-pid.yaml` |
+| 6 Break it | 11:30-14:00 | Section 10 P6 | demo.sh P6 | before/after snapshots; guard_namespace |
+| 7 Hidden cost + failure | 14:00-15:30 | Section 11 P7, Section 12 Metrics | demo.sh P7 | cgroup scopes, dashboard `net01-pause` |
+| 8 Outro | 15:30-16:00 | Section 13 Cleanup | `make cleanup-net01` | bridge to Part 02 |
 
 ## Key Demo Sections
 

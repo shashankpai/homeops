@@ -37,7 +37,7 @@
 ---
 
 ## Phase 1 — Hook: One Container, Two Processes (0:00 – 1:00)
-*(lab-guide §6 P2, first block, then the first `crictl pods` line)*
+*(lab-guide Section 6 P2, first block, then the first `crictl pods` line)*
 
 [0:00]
 
@@ -84,7 +84,7 @@ There's a second thing in here. Something I never asked for, never wrote in any 
 ---
 
 ## Phase 2 — Where Is It? (1:00 – 3:30)
-*(lab-guide §5 P1, then the rest of §6 P2)*
+*(lab-guide Section 5 P1, then the rest of Section 6 P2)*
 
 [1:00]
 
@@ -161,7 +161,7 @@ There it is. A real container. The same ID as the sandbox. And look at the image
 ---
 
 ## Phase 3 — Catch It Being Born (3:30 – 6:30)
-*(lab-guide §7 P3, two panes; re-take with `scripts/catch-pause.sh`)*
+*(lab-guide Section 7 P3, two panes; re-take with `scripts/catch-pause.sh`)*
 
 [3:30]
 
@@ -224,7 +224,7 @@ So why does it come first? What's it for? To answer that, we need to take it apa
 ---
 
 ## Phase 4 — Anatomy (6:30 – 9:00)
-*(lab-guide §8 P4)*
+*(lab-guide Section 8 P4)*
 
 [6:30]
 
@@ -283,7 +283,7 @@ Why does staying alive matter? Because of what it's *holding*.
 ---
 
 ## Phase 5 — Shared Namespaces (9:00 – 11:30)
-*(lab-guide §9 P5)*
+*(lab-guide Section 9 P5)*
 
 [9:00]
 
@@ -370,7 +370,7 @@ Flip shareProcessNamespace to true — and there it is: slash pause, PID 1, in m
 ---
 
 ## Phase 6 — Break It (11:30 – 14:00)
-*(lab-guide §10 P6; `snapshot.sh` prints each line)*
+*(lab-guide Section 10 P6; `snapshot.sh` prints each line)*
 
 [11:30]
 
@@ -468,7 +468,7 @@ That's the sentence I want you to leave with: **the Pod's IP belongs to the sand
 ---
 
 ## Phase 7 — Hidden Cost and Failure Mode (14:00 – 15:30)
-*(lab-guide §11 P7)*
+*(lab-guide Section 11 P7)*
 
 [14:00]
 
