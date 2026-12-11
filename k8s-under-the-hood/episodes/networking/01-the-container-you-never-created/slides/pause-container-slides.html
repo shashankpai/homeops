@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Container You Never Created: Visual Slides</title>
+<style>
+  :root {
+    --bg: #0B0D10;
+    --pause: #FFD166;
+    --app: #5794F2;
+    --ready: #4ADE80;
+    --fail: #FF5C6C;
+    --grey: #9AA4B2;
+    --text: #E6EDF3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+  body { font-family: "DejaVu Sans Mono", "Menlo", "Consolas", monospace; color: var(--text); }
+
+  .stage { position: absolute; top: 50%; left: 50%; width: 1920px; height: 1080px; transform-origin: center center; }
+  .slide {
+    position: absolute; inset: 0; background: var(--bg);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    padding: 90px 120px;
+  }
+  .slide.active { display: flex; }
+  .title { position: absolute; top: 70px; left: 120px; font-size: 52px; font-weight: 700; color: var(--text); }
+  .kicker { position: absolute; top: 38px; right: 120px; font-size: 22px; color: var(--grey); letter-spacing: 2px; }
+  .caption { position: absolute; bottom: 60px; left: 120px; right: 120px; font-size: 26px; color: var(--grey); text-align: center; }
+  .note { position: absolute; bottom: 24px; left: 120px; right: 120px; font-size: 18px; color: var(--grey); opacity: .7; text-align: center; }
+
+  .box {
+    border-radius: 14px; padding: 18px 26px; font-size: 30px; font-weight: 700;
+    border: 3px solid transparent; text-align: center; min-width: 170px;
+  }
+  .pause { background: var(--pause); color: var(--bg); }
+  .pause.outline { background: transparent; border: 3px dashed var(--pause); color: var(--pause); }
+  .app { background: var(--app); color: var(--bg); }
+  .ghost { background: transparent; border: 3px dashed var(--grey); color: var(--grey); }
+  .muted { background: #1a1f26; color: var(--grey); border: 2px solid #2a313b; }
+
+  .pod {
+    border: 3px solid var(--grey); border-radius: 28px; padding: 40px 50px;
+    position: relative; display: flex; flex-direction: column; align-items: center; gap: 30px;
+  }
+  .pod-label { position: absolute; top: -22px; left: 40px; background: var(--bg); padding: 0 14px; font-size: 24px; color: var(--grey); }
+  .chip {
+    font-size: 22px; padding: 8px 18px; border-radius: 999px; border: 2px solid var(--grey); color: var(--grey);
+  }
+  .chip.green { border-color: var(--ready); color: var(--ready); }
+  .chip.amber { border-color: var(--pause); color: var(--pause); }
+  .tag { font-size: 22px; color: var(--grey); }
+  .row { display: flex; gap: 60px; align-items: center; justify-content: center; }
+  .col { display: flex; flex-direction: column; align-items: center; gap: 24px; }
+  .arrow { font-size: 56px; color: var(--grey); }
+  .green-band {
+    width: 100%; background: rgba(74,222,128,.12); border: 3px solid var(--ready); border-radius: 18px;
+    padding: 26px; display: flex; flex-direction: column; align-items: center; gap: 22px; color: var(--ready);
+  }
+
+  /* Slide 1 */
+  .big-title { font-size: 84px; font-weight: 800; text-align: center; line-height: 1.1; }
+  .sub { font-size: 36px; color: var(--grey); text-align: center; margin-top: 30px; }
+
+  /* Slide 2 */
+  .cards { display: flex; gap: 120px; align-items: stretch; }
+  .card {
+    width: 680px; border: 2px solid #2a313b; border-radius: 22px; padding: 40px;
+    display: flex; flex-direction: column; align-items: center; gap: 36px; background: #10141a;
+  }
+  .card h3 { font-size: 34px; color: var(--grey); font-weight: 600; }
+
+  /* Slide 3: 10-step map */
+  .steps { display: flex; gap: 14px; }
+  .step {
+    width: 160px; height: 200px; border-radius: 14px; border: 3px solid #2a313b; background: #10141a;
+    color: #4a5260; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14px; font-size: 22px; text-align: center; gap: 12px;
+  }
+  .step .n { font-size: 44px; font-weight: 800; }
+  .step.lit { color: var(--text); border-color: var(--grey); background: #161c24; }
+  .step.lit.hot { border-color: var(--pause); color: var(--pause); box-shadow: 0 0 0 2px var(--pause); }
+  .parts { display: flex; gap: 14px; margin-top: 30px; }
+  .part { font-size: 26px; color: var(--grey); text-align: center; border-top: 3px solid var(--grey); padding-top: 12px; }
+
+  /* Slide 4: three lens */
+  .lenses { width: 1500px; display: flex; flex-direction: column; gap: 26px; }
+  .lens { display: flex; align-items: center; gap: 40px; border: 2px solid #2a313b; border-radius: 18px; padding: 26px 34px; background: #10141a; }
+  .lens.on { border-color: var(--pause); }
+  .lens-name { width: 480px; font-size: 30px; font-weight: 700; }
+  .lens-name small { display: block; font-size: 22px; color: var(--grey); font-weight: 400; margin-top: 6px; }
+  .lens-sees { display: flex; gap: 30px; align-items: center; }
+  .cross { position: relative; }
+  .cross::after { content: "✕"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 80px; color: var(--fail); }
+
+  /* Slide 5: creation timeline */
+  .lanes { width: 1600px; display: flex; flex-direction: column; gap: 60px; }
+  .lane { display: flex; align-items: center; gap: 0; }
+  .lane-label { width: 260px; font-size: 30px; color: var(--grey); }
+  .lane-track { flex: 1; position: relative; height: 150px; border-bottom: 3px solid #2a313b; display: flex; align-items: center; justify-content: space-around; }
+  .marker { font-size: 26px; padding: 14px 20px; border-radius: 12px; font-weight: 700; }
+  .marker.p { background: var(--pause); color: var(--bg); }
+  .marker.b { background: var(--app); color: var(--bg); }
+  .cmd { font-size: 24px; color: var(--grey); text-align: center; }
+  .cnote { font-size: 22px; color: var(--grey); border: 2px dashed var(--grey); padding: 10px 16px; border-radius: 10px; }
+
+  /* Slide 6: process tree */
+  .tree { display: flex; flex-direction: column; align-items: center; }
+  .stem { width: 3px; height: 60px; background: var(--grey); }
+  .branch { width: 1200px; height: 3px; background: var(--grey); position: relative; }
+  .kids { display: flex; gap: 60px; align-items: flex-start; }
+  .kid { display: flex; flex-direction: column; align-items: center; }
+  .kid .stem { height: 50px; }
+  .mem { height: 14px; border-radius: 7px; background: var(--app); margin-top: 16px; }
+  .mem.small { background: var(--pause); }
+  .pause-zoom { border: 2px solid var(--pause); border-radius: 16px; padding: 30px 40px; font-size: 26px; color: var(--text); text-align: left; line-height: 1.7; }
+
+  /* Slide 7: shared room */
+  .shared-pod { width: 1300px; }
+  .inner-row { display: flex; gap: 120px; justify-content: center; width: 100%; }
+  .chips { display: flex; gap: 18px; justify-content: center; }
+  .chip-cap { font-size: 22px; color: var(--ready); }
+
+  /* Slide 8: ns table */
+  table { border-collapse: collapse; font-size: 30px; }
+  th, td { padding: 16px 40px; border: 2px solid #2a313b; text-align: center; }
+  th { color: var(--grey); font-weight: 600; }
+  td.name { text-align: left; color: var(--text); font-weight: 700; }
+  td.same { color: var(--ready); background: rgba(74,222,128,.10); }
+  td.diff { color: var(--grey); }
+
+  /* Slide 9: before/after */
+  .ba { width: 1600px; }
+  .ba table td, .ba table th { font-size: 26px; padding: 18px 22px; }
+  .ba td.changed { color: var(--pause); background: rgba(255,209,102,.12); font-weight: 700; }
+  .ba td.same2 { color: var(--ready); }
+  .pods-ba { display: flex; gap: 90px; align-items: flex-start; justify-content: center; margin-bottom: 40px; }
+
+  /* Slide 10 */
+  .quote { font-size: 74px; font-weight: 800; text-align: center; line-height: 1.25; max-width: 1500px; }
+  .quote span { color: var(--pause); }
+
+  /* Slide 11: cgroup */
+  .cg { display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .cg-node { border: 2px solid var(--grey); border-radius: 12px; padding: 14px 24px; font-size: 26px; color: var(--text); }
+  .cg-node small { color: var(--grey); font-size: 20px; display: block; }
+  .bar { display: flex; width: 1200px; height: 90px; border-radius: 12px; overflow: hidden; border: 2px solid #2a313b; }
+  .bar .app-seg { background: var(--app); flex: 1; display: flex; align-items: center; justify-content: center; color: var(--bg); font-size: 26px; font-weight: 700; }
+  .bar .pause-seg { background: var(--pause); width: 24px; }
+
+  /* Slide 12: failure chain */
+  .chain { display: flex; align-items: center; gap: 20px; }
+  .chain .box { font-size: 26px; min-width: 240px; padding: 22px 20px; }
+  .chain .arr { font-size: 46px; color: var(--grey); }
+  .fail-box { border: 3px solid var(--fail) !important; color: var(--fail) !important; background: rgba(255,92,108,.08) !important; }
+  .event { font-size: 30px; color: var(--fail); font-weight: 700; }
+
+  /* Slide 13 */
+  .big-q { font-size: 140px; color: var(--pause); font-weight: 800; }
+  .end-card { font-size: 56px; font-weight: 700; color: var(--text); }
+
+  .nav {
+    position: fixed; bottom: 12px; right: 16px; font-family: monospace; font-size: 14px;
+    color: var(--grey); opacity: .5; z-index: 10; user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+
+  <!-- 1. Title -->
+  <section class="slide active">
+    <div class="pod" style="width:560px;">
+      <div class="pod-label">Pod</div>
+      <div class="box pause outline" style="font-size:34px;">pause</div>
+      <div class="box app" style="font-size:34px;">app</div>
+    </div>
+    <div class="big-title" style="margin-top:70px;">The Container You Never Created</div>
+    <div class="sub">Every Pod starts with a container you didn't ask for</div>
+  </section>
+
+  <!-- 2. V1 Two views -->
+  <section class="slide">
+    <div class="kicker">01 · THE PAUSE CONTAINER</div>
+    <div class="title">Two views of one Pod</div>
+    <div class="cards">
+      <div class="card">
+        <h3>kubectl</h3>
+        <div class="pod" style="width:460px;">
+          <div class="pod-label">Pod: hidden</div>
+          <div class="box app">app</div>
+        </div>
+        <div class="chip green">READY 1/1</div>
+      </div>
+      <div class="card">
+        <h3>the node</h3>
+        <div class="pod" style="width:460px;">
+          <div class="pod-label">Pod: hidden</div>
+          <div class="box app">app</div>
+          <div class="box pause outline" style="position:relative;">pause
+            <div class="chip amber" style="position:absolute; top:-18px; right:-40px; font-size:18px; background:#0B0D10;">you never created this</div>
+          </div>
+        </div>
+        <div class="chip">2 containers</div>
+      </div>
+    </div>
+    <div class="caption">kubectl shows one container. The node runs two.</div>
+  </section>
+
+  <!-- 2b. Pods vs sandboxes -->
+  <section class="slide">
+    <div class="kicker">01 · WHERE IS IT?</div>
+    <div class="title">Pods vs sandboxes on one node</div>
+    <div class="row" style="gap:120px;">
+      <div class="col" style="gap:24px;">
+        <div class="tag" style="font-size:26px;">kubectl get pods</div>
+        <div class="box ghost" style="font-size:72px; padding:30px 60px;">N</div>
+      </div>
+      <div class="arrow">≈</div>
+      <div class="col" style="gap:24px;">
+        <div class="tag" style="font-size:26px;">crictl pods -q</div>
+        <div class="box pause outline" style="font-size:72px; padding:30px 60px;">N</div>
+      </div>
+    </div>
+    <div class="caption">Close to the same number. Every Pod has a sandbox, even the ones on the host network.</div>
+    <div class="note">N is a placeholder. Fill in the counts from your recording.</div>
+  </section>
+
+  <!-- 3. V2 10-step map -->
+  <section class="slide">
+    <div class="kicker">02 · THE MAP</div>
+    <div class="title">From Pod to first packet</div>
+    <div class="steps">
+      <div class="step"><div class="n">1</div>API server stores Pod, scheduler picks node</div>
+      <div class="step"><div class="n">2</div>kubelet notices (SyncPod)</div>
+      <div class="step lit hot"><div class="n">3</div>kubelet asks runtime: run sandbox</div>
+      <div class="step lit hot"><div class="n">4</div>network namespace created</div>
+      <div class="step lit hot"><div class="n">5</div>pause container starts</div>
+      <div class="step"><div class="n">6</div>CNI ADD</div>
+      <div class="step"><div class="n">7</div>veth + IP + routes</div>
+      <div class="step"><div class="n">8</div>app containers start</div>
+      <div class="step"><div class="n">9</div>routes + overlay</div>
+      <div class="step"><div class="n">10</div>first packet</div>
+    </div>
+    <div class="parts" style="width:1600px;">
+      <div class="part" style="width:calc((160px*3) + 28px); margin-left:0;">Part 01</div>
+      <div class="part" style="width:calc((160px*3) + 28px); margin-left:14px;">Part 02</div>
+      <div class="part" style="width:calc((160px*2) + 14px); margin-left:14px;">Part 03</div>
+    </div>
+    <div class="caption">Steps 3 to 5 are the sandbox. The pause container lives here.</div>
+  </section>
+
+  <!-- 4. V3 Three lenses -->
+  <section class="slide">
+    <div class="kicker">03 · THREE LENSES</div>
+    <div class="title">Same Pod, three layers, three views</div>
+    <div class="lenses">
+      <div class="lens">
+        <div class="lens-name">kubectl<small>Kubernetes API</small></div>
+        <div class="lens-sees"><div class="box app" style="font-size:24px; padding:12px 20px;">app</div></div>
+      </div>
+      <div class="lens on">
+        <div class="lens-name">crictl<small>container runtime interface</small></div>
+        <div class="lens-sees">
+          <div class="box pause outline" style="font-size:24px; padding:12px 20px;">sandbox</div>
+          <div class="box app" style="font-size:24px; padding:12px 20px;">app</div>
+          <div class="tag">crictl ps: app only</div>
+        </div>
+      </div>
+      <div class="lens on" style="border-color:var(--pause);">
+        <div class="lens-name">containerd<small>the runtime itself</small></div>
+        <div class="lens-sees">
+          <div class="box pause" style="font-size:24px; padding:12px 20px;">pause</div>
+          <div class="box app" style="font-size:24px; padding:12px 20px;">app</div>
+          <div class="tag">a real container</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">The pause container is only visible one layer down.</div>
+  </section>
+
+  <!-- 5. V4 Creation timeline -->
+  <section class="slide">
+    <div class="kicker">04 · CREATION ORDER</div>
+    <div class="title">The runtime creates the hidden one first</div>
+    <div class="lanes">
+      <div class="lane">
+        <div class="lane-label">kubelet</div>
+        <div class="lane-track" style="border-bottom:none; height:120px;">
+          <div class="cmd">run sandbox</div>
+          <div class="cmd">create container: server</div>
+          <div class="cmd">create container: sidecar</div>
+        </div>
+      </div>
+      <div class="lane">
+        <div class="lane-label">containerd</div>
+        <div class="lane-track">
+          <div class="marker p">#1 pause</div>
+          <div class="cnote">network set up (CNI)</div>
+          <div class="marker b">#2 server</div>
+          <div class="marker b">#3 sidecar</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">Every Pod: one runtime-created container first, then yours.</div>
+  </section>
+
+  <!-- 5a. Layman metaphor -->
+  <section class="slide">
+    <div class="kicker">05 · THE PICTURE</div>
+    <div class="title">Think of it as the lease</div>
+    <div class="pod" style="width:1100px; padding:60px 50px;">
+      <div class="pod-label">Pod (the apartment)</div>
+      <div class="row" style="gap:60px;">
+        <div class="col" style="gap:20px;">
+          <div class="box pause" style="font-size:34px;">pause</div>
+          <div class="tag" style="font-size:24px;">the lease holder</div>
+        </div>
+        <div class="col" style="gap:18px;">
+          <div class="chip amber" style="font-size:24px;">address (IP)</div>
+          <div class="chip amber" style="font-size:24px;">utilities (network)</div>
+          <div class="chip amber" style="font-size:24px;">key (hostname)</div>
+        </div>
+      </div>
+      <div class="row" style="gap:80px; margin-top:20px;">
+        <div class="col" style="gap:14px;"><div class="box app" style="font-size:28px;">server</div><div class="tag">comes and goes</div></div>
+        <div class="col" style="gap:14px;"><div class="box app" style="font-size:28px;">sidecar</div><div class="tag">comes and goes</div></div>
+      </div>
+    </div>
+    <div class="caption">The lease doesn't cook or study. It stays put, so the address survives every roommate.</div>
+  </section>
+
+  <!-- 6. V5 Process tree -->
+  <section class="slide">
+    <div class="kicker">05 · ANATOMY</div>
+    <div class="title">One shim per Pod, three siblings under it</div>
+    <div class="tree" style="margin-top:40px;">
+      <div class="box muted" style="font-size:28px;">containerd-shim</div>
+      <div class="stem"></div>
+      <div class="branch"></div>
+      <div class="kids">
+        <div class="kid">
+          <div class="stem"></div>
+          <div class="box pause" style="min-width:260px;">pause<div class="tag" style="color:var(--bg);font-size:20px;font-weight:400;">STAT S · Zzz</div></div>
+          <div class="mem small" style="width:60px;"></div>
+          <div class="tag" style="margin-top:8px;">a few hundred KB</div>
+        </div>
+        <div class="kid">
+          <div class="stem"></div>
+          <div class="box app" style="min-width:260px;">server</div>
+          <div class="mem" style="width:260px;"></div>
+        </div>
+        <div class="kid">
+          <div class="stem"></div>
+          <div class="box app" style="min-width:260px;">sidecar</div>
+          <div class="mem" style="width:260px;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">Pause is a sleeping process: no shell, no tools, nothing to do.</div>
+  </section>
+
+  <!-- 7. Pause zoom -->
+  <section class="slide">
+    <div class="kicker">05 · ANATOMY</div>
+    <div class="title">Inside the pause image</div>
+    <div class="row" style="gap:120px;">
+      <div class="pause-zoom" style="width:620px;">
+        <div style="color:var(--grey); font-size:22px; margin-bottom:12px;">image root filesystem</div>
+        /<br>
+        &nbsp;&nbsp;└── <span style="color:var(--pause); font-weight:700;">pause</span>
+      </div>
+      <div class="col" style="gap:40px;">
+        <div class="box pause" style="font-size:40px; padding:30px 50px;">pause</div>
+        <div class="chip amber" style="font-size:26px;">one binary</div>
+        <div class="chip" style="font-size:26px;">no shell</div>
+        <div class="chip" style="font-size:26px;">no tools</div>
+      </div>
+    </div>
+    <div class="caption">pause() = sleep until a signal arrives. That is its whole job: stay alive.</div>
+  </section>
+
+  <!-- 5b. Purpose -->
+  <section class="slide">
+    <div class="kicker">05 · PURPOSE · narration 8:00</div>
+    <div class="title">What the pause container is for</div>
+    <div class="row" style="gap:80px;">
+      <div class="col" style="gap:24px; width:620px;">
+        <div class="box pause" style="font-size:36px;">pause</div>
+        <div class="tag" style="font-size:26px;">a tiny placeholder process</div>
+      </div>
+      <div class="col" style="gap:28px; width:900px; align-items:flex-start;">
+        <div class="chip amber" style="font-size:26px;">holds the sandbox's network, IPC and hostname namespaces</div>
+        <div class="chip" style="font-size:26px;">app containers join those namespaces</div>
+        <div class="chip" style="font-size:26px;">app restarts don't release them</div>
+        <div class="chip" style="font-size:26px;">as PID 1 (opt-in), reaps zombie processes</div>
+      </div>
+    </div>
+    <div class="caption">Its job is to stay alive, so the Pod's network outlives any single app container.</div>
+  </section>
+
+  <!-- 8. V6 Shared room -->
+  <section class="slide">
+    <div class="kicker">06 · SHARED NAMESPACES</div>
+    <div class="title">The pause container holds the room</div>
+    <div class="pod shared-pod">
+      <div class="pod-label">Pod</div>
+      <div class="green-band">
+        <div style="font-size:26px;">shared by every container: network · IPC · hostname</div>
+        <div class="chips">
+          <div class="box pause" style="font-size:26px; padding:14px 26px;">pause</div>
+          <div class="chip green">IPC</div>
+          <div class="chip green">UTS</div>
+          <div class="chip green">net</div>
+        </div>
+      </div>
+      <div class="inner-row">
+        <div class="col" style="gap:18px;">
+          <div class="box app" style="font-size:30px;">server</div>
+          <div class="chips"><div class="chip">PID</div><div class="chip">mnt</div></div>
+        </div>
+        <div class="col" style="gap:18px;">
+          <div class="box app" style="font-size:30px;">sidecar</div>
+          <div class="chips"><div class="chip">PID</div><div class="chip">mnt</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">Network, IPC and hostname are shared. PID and filesystem stay separate.</div>
+  </section>
+
+  <!-- 9. Namespace table -->
+  <section class="slide">
+    <div class="kicker">06 · SHARED NAMESPACES</div>
+    <div class="title">Which namespaces match the pause container?</div>
+    <table>
+      <thead>
+        <tr><th>namespace</th><th>pause</th><th>server</th><th>sidecar</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="name">net</td><td class="same">shared</td><td class="same">shared</td><td class="same">shared</td></tr>
+        <tr><td class="name">ipc</td><td class="same">shared</td><td class="same">shared</td><td class="same">shared</td></tr>
+        <tr><td class="name">uts</td><td class="same">shared</td><td class="same">shared</td><td class="same">shared</td></tr>
+        <tr><td class="name">pid</td><td class="diff">own</td><td class="diff">own</td><td class="diff">own</td></tr>
+        <tr><td class="name">mnt</td><td class="diff">own</td><td class="diff">own</td><td class="diff">own</td></tr>
+      </tbody>
+    </table>
+    <div class="note">Shared rows match the pause process's namespace IDs. Verify against your own lab output.</div>
+  </section>
+
+  <!-- 10. Shared PID -->
+  <section class="slide">
+    <div class="kicker">06 · SHARED NAMESPACES</div>
+    <div class="title">Opt-in: share the PID namespace</div>
+    <div class="pod" style="width:1100px; border-style:dashed; border-color:var(--pause); padding:70px;">
+      <div class="pod-label" style="color:var(--pause);">shareProcessNamespace: true</div>
+      <div class="row" style="gap:60px;">
+        <div class="col" style="gap:18px;">
+          <div class="box pause" style="position:relative;">pause
+            <div class="chip amber" style="position:absolute; top:-26px; left:50%; transform:translateX(-50%); background:#0B0D10; font-size:20px;">PID 1</div>
+          </div>
+        </div>
+        <div class="col" style="gap:18px;">
+          <div class="box app">server</div>
+        </div>
+        <div class="col" style="gap:18px;">
+          <div class="box app">sidecar</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">pause runs as PID 1 and reaps zombie processes, so orphans don't pile up.</div>
+  </section>
+
+  <!-- 11. V7 Who owns the IP -->
+  <section class="slide">
+    <div class="kicker">07 · WHO OWNS THE IP</div>
+    <div class="title">Kill the app, then kill the sandbox</div>
+    <div class="pods-ba">
+      <div class="col" style="gap:14px;">
+        <div class="chip">BEFORE</div>
+        <div class="pod" style="width:380px; padding:30px;">
+          <div class="pod-label">sandbox a1b2c3</div>
+          <div class="chip green">netns</div>
+          <div class="box pause outline" style="font-size:24px;">pause</div>
+          <div class="box app" style="font-size:24px;">app</div>
+          <div class="chip">10.42.1.15</div>
+        </div>
+      </div>
+      <div class="arrow" style="margin-top:110px;">→</div>
+      <div class="col" style="gap:14px;">
+        <div class="chip">AFTER: app killed</div>
+        <div class="pod" style="width:380px; padding:30px;">
+          <div class="pod-label">sandbox a1b2c3</div>
+          <div class="chip green">netns unchanged</div>
+          <div class="box pause outline" style="font-size:24px;">pause</div>
+          <div class="box app" style="font-size:24px;">new app</div>
+          <div class="chip green">10.42.1.15</div>
+        </div>
+      </div>
+      <div class="arrow" style="margin-top:110px;">→</div>
+      <div class="col" style="gap:14px;">
+        <div class="chip">AFTER: sandbox stopped</div>
+        <div class="pod" style="width:380px; padding:30px;">
+          <div class="pod-label">sandbox f6e5d4</div>
+          <div class="chip green">new netns</div>
+          <div class="box pause outline" style="font-size:24px;">pause</div>
+          <div class="box app" style="font-size:24px;">app</div>
+          <div class="chip amber">10.42.1.16</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">Placeholder values. Replace with your recording's snapshot.sh output.</div>
+  </section>
+
+  <!-- 12. Conclusion quote -->
+  <section class="slide">
+    <div class="kicker">07 · WHO OWNS THE IP</div>
+    <div class="quote">The Pod's IP belongs to the <span>sandbox</span>, not to your application.</div>
+    <div class="caption">Applications come and go. The IP lives and dies with the sandbox.</div>
+  </section>
+
+  <!-- 13. V8 cgroup -->
+  <section class="slide">
+    <div class="kicker">08 · THE COST</div>
+    <div class="title">Pause has a real cgroup scope</div>
+    <div class="cg">
+      <div class="cg-node">kubepods.slice</div>
+      <div class="cg-node" style="margin-top:20px;">kubepods-burstable.slice</div>
+      <div class="cg-node" style="margin-top:20px;">kubepods-burstable-pod&lt;uid&gt;.slice <small>memory.current</small></div>
+      <div style="display:flex; gap:60px; margin-top:24px;">
+        <div class="cg-node" style="border-color:var(--pause); color:var(--pause);">cri-containerd-&lt;id&gt;.scope <small style="color:var(--pause);">pause</small></div>
+        <div class="cg-node" style="border-color:var(--app); color:var(--app);">cri-containerd-&lt;id&gt;.scope <small style="color:var(--app);">app</small></div>
+      </div>
+    </div>
+    <div class="bar" style="margin-top:70px;">
+      <div class="app-seg">app containers</div>
+      <div class="pause-seg"></div>
+    </div>
+    <div class="tag" style="margin-top:14px; font-size:24px;">pod-level memory = app containers + <span style="color:var(--pause);">pause overhead</span></div>
+    <div class="caption">Tiny, but one per Pod.</div>
+  </section>
+
+  <!-- 14. V9 failure chain -->
+  <section class="slide">
+    <div class="kicker">09 · FAILURE MODE</div>
+    <div class="title">No pause image, no Pod</div>
+    <div class="chain">
+      <div class="box muted">Pod created</div>
+      <div class="arrow">→</div>
+      <div class="box muted">kubelet: run sandbox</div>
+      <div class="arrow">→</div>
+      <div class="box pause">pull sandbox image (pause)</div>
+      <div class="arrow">→</div>
+      <div class="box fail-box">pull fails ✕</div>
+    </div>
+    <div style="display:flex; gap:20px; margin-top:50px; justify-content:center; align-items:flex-start;">
+      <div class="box fail-box" style="font-size:26px;">Pod stuck: ContainerCreating</div>
+      <div class="box ghost" style="font-size:26px;">your app image: never pulled</div>
+    </div>
+    <div class="event" style="margin-top:40px;">FailedCreatePodSandBox</div>
+    <div class="caption">If the pause image can't be pulled, every new Pod on that node is stuck.</div>
+  </section>
+
+  <!-- 13b. Image source -->
+  <section class="slide">
+    <div class="kicker">09 · THE IMAGE</div>
+    <div class="title">Where the pause image comes from</div>
+    <div class="chain">
+      <div class="box muted">kubelet: run sandbox</div>
+      <div class="arrow">→</div>
+      <div class="box muted">containerd: sandbox image setting</div>
+      <div class="arrow">→</div>
+      <div class="box pause" style="font-size:22px;">docker.io/rancher/mirrored-pause:3.10.2</div>
+    </div>
+    <div class="chain" style="margin-top:60px;">
+      <div class="box muted">first Pod on node: pull from registry</div>
+      <div class="arrow">→</div>
+      <div class="box muted">cached in containerd image store</div>
+      <div class="arrow">→</div>
+      <div class="box pause">every later Pod reuses it</div>
+    </div>
+    <div class="caption">The pause image is pulled once per node, then cached. Confirm the sandbox-image setting name on your K3s version.</div>
+  </section>
+
+  <!-- 13c. Restricted registry -->
+  <section class="slide">
+    <div class="kicker">09 · RESTRICTED REGISTRIES</div>
+    <div class="title">No registry access? Where the image can come from</div>
+    <div class="row" style="gap:70px; align-items:stretch;">
+      <div class="col" style="gap:18px; width:520px;">
+        <div class="chip green" style="font-size:24px;">1. Mirror registry</div>
+        <div class="tag" style="font-size:24px;">registries.yaml points docker.io to an internal mirror</div>
+      </div>
+      <div class="col" style="gap:18px; width:520px;">
+        <div class="chip green" style="font-size:24px;">2. Preload the tarball</div>
+        <div class="tag" style="font-size:24px;">image archive imported into containerd on the node</div>
+      </div>
+      <div class="col" style="gap:18px; width:520px;">
+        <div class="chip green" style="font-size:24px;">3. Point sandbox at your image</div>
+        <div class="tag" style="font-size:24px;">sandbox image setting references your internal registry</div>
+      </div>
+    </div>
+    <div class="chain" style="margin-top:60px;">
+      <div class="box muted">kubelet: run sandbox</div>
+      <div class="arrow">→</div>
+      <div class="box pause">containerd looks up the pause image</div>
+      <div class="arrow">→</div>
+      <div class="box fail-box" style="font-size:24px;">not local, not mirrored</div>
+      <div class="arrow">→</div>
+      <div class="box fail-box" style="font-size:24px;">FailedCreatePodSandBox</div>
+    </div>
+    <div class="caption">Ask your K3s version's docs for the exact registries.yaml and sandbox-image keys before you rely on them.</div>
+  </section>
+
+  <!-- 15. Outro -->
+  <section class="slide">
+    <div class="kicker">PART 02 NEXT</div>
+    <div class="title">Who gives the namespace an IP?</div>
+    <div class="chain" style="gap:20px;">
+      <div class="box muted">3 run sandbox</div>
+      <div class="arrow">→</div>
+      <div class="box muted">4 netns created</div>
+      <div class="arrow">→</div>
+      <div class="box muted">5 pause starts</div>
+      <div class="arrow">→</div>
+      <div class="box" style="border:3px solid var(--pause); color:var(--pause); background:transparent;">6 CNI ADD</div>
+      <div class="arrow">→</div>
+      <div class="box" style="border:3px solid var(--pause); color:var(--pause); background:transparent;">7 veth + IP + routes</div>
+    </div>
+    <div class="big-q" style="margin-top:60px;">?</div>
+    <div class="end-card" style="margin-top:20px; color:var(--pause);">Part 02: A Pod Gets Its Network</div>
+  </section>
+
+</div>
+
+<div class="nav">← → to navigate · F for fullscreen</div>
+
+<script>
+  (function () {
+    const stage = document.getElementById('stage');
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let idx = 0;
+
+    function fit() {
+      const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      stage.style.transform = 'translate(-50%, -50%) scale(' + s + ')';
+    }
+
+    function show(n) {
+      idx = Math.max(0, Math.min(slides.length - 1, n));
+      slides.forEach((el, i) => el.classList.toggle('active', i === idx));
+      location.hash = idx + 1;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') show(idx + 1);
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(idx - 1);
+      else if (e.key === 'Home') show(0);
+      else if (e.key === 'End') show(slides.length - 1);
+      else if (e.key === 'f' || e.key === 'F') {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+        else document.exitFullscreen();
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (e.clientX > window.innerWidth / 2) show(idx + 1);
+      else show(idx - 1);
+    });
+
+    window.addEventListener('resize', fit);
+    fit();
+    const start = parseInt(location.hash.slice(1), 10);
+    show(isNaN(start) ? 0 : start - 1);
+  })();
+</script>
+</body>
+</html>

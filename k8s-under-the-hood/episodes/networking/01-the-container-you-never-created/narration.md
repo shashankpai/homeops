@@ -110,6 +110,15 @@ sudo crictl pods -q | wc -l
 
 Close to the same number, off by a few for terminated Pods that haven't been cleaned up — and that's the first clue. Every Pod has one of these sandboxes. Not just mine. kube-system, CoreDNS, node-exporter — every one. Even the Pods that use the host's network.
 
+> **[VISUAL V0 — Pods vs sandboxes]** · second tier · on screen 1:10–1:35
+> - **Elements:** two counters side by side. Left: `kubectl get pods` (grey) with a number. Right: `crictl pods -q` (amber outlines) with a number. A `≈` between them and a small grey note `terminated Pods not yet cleaned up`.
+> - **Animation:**
+>   1. on "how many Pods does Kubernetes say are running?" → the left counter ticks up to its value
+>   2. on "how many *sandboxes* it's holding" → the right counter ticks up; the two numbers settle
+>   3. on "every one. Even the Pods that use the host's network." → one amber dashed outline appears per Pod in a small grid, one for each sandbox
+> - **Note:** the counts are placeholders until captured on the lab. The "off by a few" wording depends on the real values.
+> - **Generation prompt:** "Dark 1920x1080 two-counter diagram. Left counter labelled 'kubectl get pods' in grey (#9AA4B2) showing a number. Right counter labelled 'crictl pods' with amber (#FFD166) outlined squares, one per sandbox, in a grid. A small '≈' between them and the grey note 'terminated Pods not yet cleaned up'. Monospace labels. Animation: left counter ticks up, right counter ticks up, outlines fill into the grid one by one."
+
 [2:00]
 
 So what is a sandbox? In Kubernetes' container runtime interface, a Pod isn't a container — it's a *sandbox*, an environment, and your containers live inside it. The kubelet's very first call for a new Pod is "run this sandbox." Only after that does it start your containers.
@@ -228,6 +237,17 @@ So why does it come first? What's it for? To answer that, we need to take it apa
 
 [6:30]
 
+Before we look at the process, here's the picture in plain terms. Think of a shared apartment. The lease is in one person's name, and that lease holds the address, the utilities, and the front door key. The roommates come and go: one moves out, another moves in, but the address on the mail never changes. The pause container is the lease. It doesn't cook, it doesn't study, it doesn't do any of the work of the house. It just stays on the lease, so the address and the utilities survive every roommate.
+
+> **[VISUAL V5a — The lease metaphor]** · second tier · on screen 6:30–6:50, then fades before the terminal
+> - **Elements:** an apartment outline labelled `Pod`, with an orange `lease: pause` tag on the door holding three labels, `address (IP)`, `utilities (network)`, `key (hostname)`. Two blue roommate figures labelled `server` and `sidecar`, each with a small grey `comes and goes` tag.
+> - **Animation:**
+>   1. on "Think of a shared apartment" → the apartment outline draws
+>   2. on "The lease is in one person's name" → the orange lease tag appears on the door, the three labels attach to it
+>   3. on "The roommates come and go" → the two blue figures walk in and out, the orange lease tag stays put
+>   4. on "It just stays on the lease" → the orange tag pulses, the address label stays lit while the roommates fade
+> - **Generation prompt:** "Dark 1920x1080 flat illustration of a shared apartment outline labelled 'Pod'. A large amber (#FFD166) lease tag on the front door labelled 'pause' with three attached labels: 'address (IP)', 'utilities (network)', 'key (hostname)'. Two blue (#5794F2) figures labelled 'server' and 'sidecar' walk in and out of the apartment with grey 'comes and goes' tags. Monospace labels, minimal. Animation: the apartment draws, the lease tag attaches to the door, roommates enter and leave while the lease tag stays fixed."
+
 First, the process view. On the node, here's the pause container's process, and who its parent is.
 
 > **[VISUAL V5 — Process tree and the pause image]** · second tier · on screen 6:30–6:55, returns 7:30–8:30
@@ -275,6 +295,11 @@ No shell. No tools. A single tiny binary called pause. You can't exec into it; t
 [8:00]
 
 Its code is about as short as a program can be: it sets up a few signal handlers, and then it calls the pause system call — which means "sleep until a signal arrives." That's all it ever does. It's a placeholder with a job: stay alive.
+
+> **[VISUAL V5b — What pause is for]** · supports the anatomy narration · on screen 8:00–8:25
+> - **Elements:** three short statements stacked: `holds the sandbox's network, IPC and hostname namespaces`, `app containers join those namespaces`, `as PID 1 (opt-in), reaps zombie processes`. A line above them: `a tiny placeholder process`.
+> - **Animation:** statements appear one by one as the narration reaches "holds the namespaces", "join", and "PID 1" respectively.
+> - **Generation prompt:** "Dark 1920x1080 slide. Title 'What the pause container is for'. A large amber (#FFD166) box 'pause' with the caption 'a tiny placeholder process'. Three statements appear in sequence to its right: 'holds the sandbox's network, IPC and hostname namespaces', 'app containers join those namespaces', 'as PID 1 (opt-in), reaps zombie processes'. Monospace labels, minimal."
 
 [8:30]
 
@@ -507,6 +532,16 @@ Tiny, but one per Pod. Across a busy node that's a lot of extra processes, and i
 [14:50]
 
 And the failure mode: that pause image has to come from somewhere. If your node can't pull it — a locked-down network, a private registry, a typo in the sandbox image setting — then *every new Pod* on that node gets stuck in ContainerCreating, with an event called FailedCreatePodSandBox. Now you know exactly what that event is talking about: the sandbox's hidden container couldn't start.
+
+[15:00]
+
+So where does that image come from? By default, containerd pulls the sandbox image from its registry the first time a node needs it, then keeps it cached for every Pod after. On a restricted network, you have three ways to supply it: point the registry at an internal mirror, import the image tarball onto each node yourself, or point the sandbox image setting at an image in your own registry. Check your K3s version's docs for the exact keys before you rely on them.
+
+> **[VISUAL V9b — Where the pause image comes from]** · second tier · on screen 15:00–15:25 (slides "Where the pause image comes from" and "No registry access?")
+> - **Elements:** a chain `kubelet: run sandbox` → `containerd: sandbox image setting` → `docker.io/rancher/mirrored-pause:3.10.2` (amber). Below it, three green options: `1. Mirror registry`, `2. Preload the tarball`, `3. Point sandbox at your image`.
+> - **Animation:** the chain links left to right; the amber image box glows; the three green options fade in one at a time on "a mirror", "tarball", "your own registry".
+> - **Note:** the image reference is the one captured on the lab. The setting names and file paths are unverified for this K3s version; keep the caption until they are confirmed.
+> - **Generation prompt:** "Dark 1920x1080 diagram. Left-to-right chain of boxes: 'kubelet: run sandbox' (grey), 'containerd: sandbox image setting' (grey), 'docker.io/rancher/mirrored-pause:3.10.2' (amber #FFD166). Below, three green (#4ADE80) option chips appear one by one: '1. Mirror registry', '2. Preload the tarball', '3. Point sandbox at your image'. Monospace labels, minimal."
 
 > **[VISUAL V9 — The failure chain]** · second tier · on screen 14:50–15:25
 > - **Elements:** a left-to-right chain: `Pod created` → `kubelet: run sandbox` → `pull the sandbox (pause) image` → red ✕ `pull fails` → `Pod stuck: ContainerCreating` with the event name `FailedCreatePodSandBox`. Greyed-out box at the end: `your app image: never pulled`.
