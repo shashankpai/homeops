@@ -18,7 +18,7 @@ between the three nodes).
 | Ep | Hook | The layers |
 |----|-------|-----------|
 | 1 | What IS a ClusterIP? (No process listens on it) — `curl` works, `ss -tlnp` on every node shows nothing | kube-proxy → iptables/IPVS chains → conntrack → kernel NAT |
-| 2 | The 5-second DNS delay every microservice team hits — intermittent, in-cluster only | ndots:5 → search-path expansion → conntrack race → CoreDNS under UDP |
+| 2 | The 5-second DNS delay every microservice team hits — intermittent, in-cluster only. **Designed**: [Debugging Slow DNS Lookups and Intermittent Timeouts](episodes/networking/06-slow-dns-and-intermittent-timeouts/README.md) | ndots:5 → search-path expansion → conntrack race → CoreDNS under UDP |
 | 3 | "Connection reset by peer" — but curl works! | keepalive vs conntrack entry expiry → NAT mismatch → kernel RST |
 | 4 | ~~Flannel under the hood — your packets, captured~~ **GRADUATED**: folded into [Networking Arc Ep 01, "From Pod Creation to First Packet"](episodes/networking/README.md), which now opens the networking arc | VXLAN encapsulation, MTU, cross-node hop (tcpdump on the nodes) |
 

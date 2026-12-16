@@ -33,7 +33,7 @@ verify-on-lab list: [_shared/README.md](_shared/README.md).
 | Ep | Title | Status |
 |----|-------|--------|
 | 05 | What IS a ClusterIP? (no process listens on it) | Idea |
-| 06 | The 5-second DNS delay | Idea |
+| 06 | **Debugging Slow DNS Lookups and Intermittent Timeouts** (the 5-second DNS delay, isolated incident) | Designed, [design](06-slow-dns-and-intermittent-timeouts/README.md) |
 | 07 | "Connection reset by peer", but curl works | Idea |
 
 These come from the ROADMAP's networking season and may be reordered. The

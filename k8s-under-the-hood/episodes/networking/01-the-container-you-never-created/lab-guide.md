@@ -39,6 +39,7 @@
 - [11. P7: The Hidden Cost](#11-p7-the-hidden-cost)
 - [12. Metrics: The Episode Dashboard](#12-metrics-the-episode-dashboard)
 - [13. Cleanup](#13-cleanup)
+- [Troubleshooting the Sandbox](#troubleshooting-the-sandbox)
 - [Troubleshooting](#troubleshooting)
 - [Verify on the Lab](#verify-on-the-lab)
 
@@ -429,6 +430,51 @@ make cleanup-net01
 ```
 
 No cluster configuration was changed by this episode.
+
+---
+
+## Troubleshooting the Sandbox
+
+When a Pod is stuck, the first question is whether the problem is in the
+sandbox or in your app. **If `kubectl logs` shows output, the sandbox started.**
+If there are no logs, look at the sandbox level first.
+
+**Incidents that come from the sandbox or pause container**
+
+| Incident | What you see | Root cause | On this lab |
+|---|---|---|---|
+| Sandbox image can't be pulled | every new Pod on one node stuck in `ContainerCreating`, `FailedCreatePodSandBox` | the node can't fetch the pause image | narrated only: would block every new Pod on the node |
+| CNI fails during sandbox setup | `FailedCreatePodSandBox` naming the network plugin; no Pod IP | CNI config or binary missing or broken | narrated only; see Part 02 |
+| Pod IP changes after a sandbox rebuild | clients with a hardcoded IP fail while the Pod shows `1/1 Running` | the client assumed a fixed IP; the sandbox owns it | reproduced (Section 10) |
+| Node PID exhaustion | `fork: Resource temporarily unavailable`; new Pods fail | each Pod adds a shim and a pause process on top of the app processes | not verified here |
+| Zombie processes pile up | processes in `Z` state | without `shareProcessNamespace`, pause isn't PID 1 and can't reap orphans | safe in a test Pod |
+| Sandbox leaks | `crictl pods` shows more sandboxes than `kubectl` shows Pods | stale or NotReady sandboxes left after failures | seen on this lab (Section 5) |
+
+**Triage steps, in order**
+
+1. **Read the Pod's state and events.** `kubectl describe pod hidden -n pause-lab`.
+   `ContainerCreating` with `FailedCreatePodSandBox` points at the sandbox.
+   `CrashLoopBackOff` points at the app.
+2. **Check the sandboxes and their states.** [node]
+   `sudo crictl pods --namespace pause-lab --name hidden --state all`.
+   Look for `NotReady` entries and the `attempt` count.
+3. **Compare the sandbox's IP with the Pod's IP.** [node] `sudo crictl inspectp $SB`
+   against `kubectl get pod hidden -n pause-lab -o wide`. A mismatch means the
+   sandbox was rebuilt.
+4. **Check the runtime logs.** [node] `sudo journalctl -u k3s --no-pager | grep -i sandbox | tail -20`.
+   This usually names the failing step.
+5. **Check the pause image is present.** [node] `sudo crictl images | grep -i pause`.
+   If it's missing and the node has no registry access, that's the image-pull case.
+6. **Check the CNI config and binaries.** [node] `ls /var/lib/rancher/k3s/agent/etc/cni/net.d`
+   and the plugin directory under `/var/lib/rancher/k3s/data/`. Confirm the node
+   reports `Ready`: `kubectl get nodes`.
+7. **Check the Pod's process limit.** [node] read `pids.current` and `pids.max` in the
+   Pod's cgroup, using the path from Section 11.
+8. **Check the client last.** If it calls the Pod IP directly, switch it to a
+   Service name. The IP is not a stable identifier.
+
+Steps 2 to 4 are safe on the lab. Steps 5 to 7 are the ones to explain on camera
+without reproducing the failure on a shared node.
 
 ---
 
